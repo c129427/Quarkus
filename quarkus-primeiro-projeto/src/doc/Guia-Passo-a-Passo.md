@@ -2,11 +2,11 @@
 
 ## Guia prático do projeto Gestao de Empresas e Trabalhadores
 
-**Ambiente:** Oracle JDK 17.0.12, Apache Maven 3.9.16 e Quarkus 3.40.1.1  
+**Ambiente do projeto de referência:** Java 17, Maven Wrapper 3.3.4 (Apache Maven 3.9.16) e Quarkus 3.40.1.1
 **Projeto:** `quarkus-primeiro-projeto`  
 **Objetivo:** construir e compreender uma API REST com Java, Quarkus, validação, persistência e testes.
 
-> Este guia parte de uma pasta vazia e progride até uma aplicação executável. O código completo de produção do projeto auditado está reproduzido junto às etapas relevantes. Use os passos como roteiro de aprendizagem; não execute a criação sobre uma pasta que contenha trabalho seu.
+> Este guia parte de uma pasta de trabalho vazia e progride até uma aplicação executável. Os marcadores de arquivo abaixo apontam para as fontes versionadas; a versão DOCX contém cópias de código verificadas contra essas fontes. Use os passos como roteiro de aprendizagem e não gere arquivos sobre trabalho existente.
 
 ## Sumário
 
@@ -28,8 +28,8 @@
 16. Relacionar o código às certificações Java
 17. Roteiro de conferência e diagnóstico
 18. Auditoria resumida do projeto de referência
-19. Anexo A — Código completo de produção
-20. Apêndice B — Código completo dos testes
+19. Anexo A — Arquivos de produção
+20. Apêndice B — Arquivos de teste
 
 ## 1. O que vamos construir
 
@@ -44,7 +44,9 @@ Cliente HTTP e JSON
     -> banco H2
 ```
 
-O projeto também terá validação de dados, respostas de erro consistentes, testes unitários, testes HTTP com Quarkus e um teste de integração do artefato empacotado.
+O projeto também terá validação de dados, respostas padronizadas para erros
+selecionados, testes unitários, testes HTTP com Quarkus e um teste de
+integração do artefato empacotado.
 
 **Conceitos Java já encontrados:** classes, enumerações, records, interfaces, exceções, generics, `Optional`, collections, streams, lambdas, method references, `LocalDate` e `BigDecimal`. Quarkus, CDI, JAX-RS, Hibernate e JPA são tecnologias do ecossistema Java, não recursos da linguagem Java SE.
 
@@ -52,21 +54,21 @@ O projeto também terá validação de dados, respostas de erro consistentes, te
 
 ### 2.1 Confirmar as instalações
 
-Abra o PowerShell e confira o JDK solicitado:
+Abra o PowerShell e confirme que um JDK 17 está disponível:
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
+$env:JAVA_HOME = 'C:\caminho\para\jdk-17'
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 java -version
 ```
 
-O resultado esperado informa a versão `17.0.12`. Confirme também o Maven informado:
+O projeto compila para Java 17 (`maven.compiler.release=17`). A versão exata do fornecedor e do patch do JDK pode variar. No checkout existente, confirme a distribuição Maven fixada pelo Wrapper:
 
 ```powershell
-& 'C:\Desenvolvimento\apache-maven-3.9.16\bin\mvn.cmd' -version
+.\mvnw.cmd -version
 ```
 
-Na validação deste projeto, o Maven Wrapper também resolveu o Maven 3.9.16. O Wrapper é conveniente porque fixa a versão usada pelo projeto sem exigir que cada desenvolvedor configure o mesmo diretório de instalação.
+O Wrapper declara Maven 3.9.16 e fixa o checksum da distribuição; ele não fixa a instalação do JDK.
 
 ### 2.2 Criar uma pasta de trabalho limpa
 
@@ -79,14 +81,14 @@ New-Item -ItemType Directory -Path $workspace | Out-Null
 Set-Location $workspace
 ```
 
-**Checkpoint:** `java -version` mostra JDK 17.0.12 e o comando Maven mostra Apache Maven 3.9.16.
+**Checkpoint:** `java -version` mostra Java 17 e `.\mvnw.cmd -version`, no checkout do projeto, mostra Apache Maven 3.9.16.
 
 ## 3. Criar o esqueleto Maven/Quarkus
 
-Gere um projeto vazio com o plugin Maven do Quarkus. O comando cria uma subpasta com o artifactId:
+Gere um projeto vazio com o plugin Maven do Quarkus. Para esta etapa, tenha Maven 3.9.16 disponível no `PATH`; o comando cria uma subpasta com o artifactId:
 
 ```powershell
-& 'C:\Desenvolvimento\apache-maven-3.9.16\bin\mvn.cmd' `
+mvn `
   'io.quarkus.platform:quarkus-maven-plugin:3.40.1.1:create' `
   '-DprojectGroupId=br.com.giba' `
   '-DprojectArtifactId=quarkus-primeiro-projeto' `
@@ -119,9 +121,9 @@ O plugin gera uma estrutura inicial e configurações básicas. Compare o POM ge
 
 O POM identifica a aplicação (`groupId`, `artifactId` e `version`), importa o BOM do Quarkus, lista extensões e define os plugins de compilação/teste. O BOM controla versões compatíveis das bibliotecas Quarkus. Não atribua versões independentes às extensões sem uma necessidade concreta.
 
-Use o POM do projeto como referência completa:
+Use o POM versionado do projeto como referência:
 
-[[ARQUIVO:quarkus-primeiro-projeto/pom.xml]]
+[Arquivo: `quarkus-primeiro-projeto/pom.xml`](../../pom.xml)
 
 ### 4.1 Para que serve cada extensão
 
@@ -175,7 +177,7 @@ New-Item -ItemType Directory -Force 'src\test\java\com\giba' | Out-Null
 
 ## 6. Configurar a aplicação
 
-Crie `src/main/resources/application.properties`. Os perfis `%dev` e `%test` sobrescrevem propriedades somente no ambiente correspondente. O exemplo evita gravar senha real no documento: ajuste as credenciais localmente e não as versione.
+O arquivo abaixo é a configuração versionada observada. Os perfis `%dev` e `%test` sobrescrevem propriedades somente no ambiente correspondente. A configuração padrão usa H2 local e não deve ser interpretada como configuração de produção; não inclua credenciais reais em documentação ou arquivos versionados.
 
 ```properties
 quarkus.datasource.db-kind=h2
@@ -200,7 +202,7 @@ mp.openapi.extensions.smallrye.info.version=1.0.0
 
 `update` facilita o estudo local, mas não substitui migrações versionadas e não deve ser assumido como estratégia de produção. H2 em arquivo serve a este exercício; produção requer configurar explicitamente banco, credenciais e estratégia de esquema. Swagger UI sempre incluído também deve ser avaliado antes de publicar a aplicação.
 
-> O valor de `DB_PASSWORD` deve ser configurado no ambiente somente se a instalação local de H2 exigir senha. Não coloque credenciais no código nem em arquivos versionados.
+> Em outro ambiente, configure credenciais por mecanismo externo apropriado. Não copie valores locais para produção nem versione segredos.
 
 ## 7. Criar o modelo persistente
 
@@ -210,25 +212,25 @@ Comece pelas entidades antes dos repositories, porque as consultas e relações 
 
 Enum restringe situação a dois valores válidos. Em Java, `enum` representa um conjunto finito de constantes.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/model/SituacaoPessoa.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/model/SituacaoPessoa.java`](../main/java/com/giba/model/SituacaoPessoa.java)
 
 ### 7.2 `Endereco`
 
 Cada coluna obrigatória usa `nullable=false`; os comprimentos limitam o tamanho no esquema. A associação é controlada pelo campo `endereco` de `Pessoa`.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/model/Endereco.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/model/Endereco.java`](../main/java/com/giba/model/Endereco.java)
 
 ### 7.3 `Pessoa`
 
 `@Table` declara uma restrição única para CPF. A relação um-para-um propaga operações com `cascade=ALL`; `orphanRemoval=true` remove o endereço que deixa de estar associado.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/model/Pessoa.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/model/Pessoa.java`](../main/java/com/giba/model/Pessoa.java)
 
 ### 7.4 `Renda`
 
 `BigDecimal` é preferível a `double` para valores monetários por representar decimais sem os erros típicos de ponto flutuante binário. A constraint única impede duas rendas da mesma pessoa para o mesmo mês e ano, inclusive em concorrência.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/model/Renda.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/model/Renda.java`](../main/java/com/giba/model/Renda.java)
 
 **Checkpoint:** as entidades e as anotações descrevem o esquema e as relações; nenhum endpoint ou regra HTTP ainda é necessário.
 
@@ -240,27 +242,27 @@ DTO (`Data Transfer Object`) define o formato que entra e sai da API. Não devol
 
 `PessoaRequest` usa um record com validações de presença, tamanho, data passada e CPF. `EnderecoRequest` valida campos e formatos. `RendaRequest` limita mês, ano, sinal e precisão decimal.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/dto/PessoaRequest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/dto/PessoaRequest.java`](../main/java/com/giba/dto/PessoaRequest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/dto/EnderecoRequest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/dto/EnderecoRequest.java`](../main/java/com/giba/dto/EnderecoRequest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/dto/RendaRequest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/dto/RendaRequest.java`](../main/java/com/giba/dto/RendaRequest.java)
 
 ### 8.2 Responses
 
 Os métodos estáticos `de(...)` mapeiam entidades para respostas. O `EnderecoResponse` retorna `null` quando a pessoa não tem endereço.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/dto/PessoaResponse.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/dto/PessoaResponse.java`](../main/java/com/giba/dto/PessoaResponse.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/dto/EnderecoResponse.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/dto/EnderecoResponse.java`](../main/java/com/giba/dto/EnderecoResponse.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/dto/RendaResponse.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/dto/RendaResponse.java`](../main/java/com/giba/dto/RendaResponse.java)
 
 ### 8.3 Erro HTTP
 
 Uma resposta simples e estável dá ao cliente um campo `mensagem` em vez de expor a entidade ou detalhes internos.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/dto/ErroResponse.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/dto/ErroResponse.java`](../main/java/com/giba/dto/ErroResponse.java)
 
 **Java para certificação:** records existem a partir do Java 16 e estão disponíveis em Java 17; não são sintaxe de Java 8. `LocalDate`, enums, construtores canônicos e tipos de referência também são bons pontos de revisão.
 
@@ -268,9 +270,9 @@ Uma resposta simples e estável dá ao cliente um campo `mensagem` em vez de exp
 
 Bean Validation fornece o contrato de constraint. A annotation `@CpfValido` informa ao runtime qual validador chamar e onde a anotação pode ser aplicada. O `CpfValidator` verifica os dígitos, aceita `null` para permitir que `@NotBlank` seja responsável pelo campo ausente e normaliza pontuação.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/validation/CpfValido.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/validation/CpfValido.java`](../main/java/com/giba/validation/CpfValido.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/validation/CpfValidator.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/validation/CpfValidator.java`](../main/java/com/giba/validation/CpfValidator.java)
 
 O mesmo validador tem métodos estáticos `normalizar` e `validar`, reaproveitados nos serviços. Essa validação verifica consistência do CPF; ela não comprova identidade civil nem substitui controles de segurança ou validação externa.
 
@@ -278,9 +280,9 @@ O mesmo validador tem métodos estáticos `normalizar` e `validar`, reaproveitad
 
 Panache oferece operações comuns como `persist`, `findByIdOptional`, `list`, `count` e `delete`. Os repositórios abaixo adicionam apenas consultas específicas do domínio; os parâmetros de consulta são vinculados, não concatenados a strings de entrada.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/repository/PessoaRepository.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/repository/PessoaRepository.java`](../main/java/com/giba/repository/PessoaRepository.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/repository/RendaRepository.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/repository/RendaRepository.java`](../main/java/com/giba/repository/RendaRepository.java)
 
 **Checkpoint:** compile o projeto; as entidades e repositórios devem ser reconhecidos pelo Quarkus. As consultas serão exercitadas pelos testes de repository e de integração.
 
@@ -292,13 +294,13 @@ Um service é um bean CDI `@ApplicationScoped`. `@Transactional` cria uma fronte
 
 Passos principais: normalizar e verificar CPF; copiar os dados de request; persistir; manter ou remover endereço; impedir exclusão enquanto existirem rendas. O método `copiarDados` reduz duplicação entre criação e atualização.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/service/PessoaService.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/service/PessoaService.java`](../main/java/com/giba/service/PessoaService.java)
 
 ### 11.2 `RendaService`
 
 Passos principais: localizar a pessoa pelo CPF; verificar duplicidade de período; criar/atualizar/excluir a renda; associá-la à pessoa. `BigDecimal` mantém a representação decimal do valor.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/service/RendaService.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/service/RendaService.java`](../main/java/com/giba/service/RendaService.java)
 
 ### 11.3 Injeção e transações
 
@@ -312,31 +314,31 @@ Passos principais: localizar a pessoa pelo CPF; verificar duplicidade de períod
 
 `messages.properties` guarda os textos parametrizáveis; `CodigoMensagem` dá nomes às chaves e `Mensagens` consulta o `ResourceBundle`. Isso evita espalhar textos repetidos por services e validators.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/resources/messages.properties]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/resources/messages.properties`](../main/resources/messages.properties)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/CodigoMensagem.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/CodigoMensagem.java`](../main/java/com/giba/CodigoMensagem.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/Mensagens.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/Mensagens.java`](../main/java/com/giba/Mensagens.java)
 
 ### 12.2 Exceções de domínio e `ExceptionMapper`
 
 `ConflitoException` representa uma regra que impede a operação; `EntidadeNaoEncontradaException` representa ausência do recurso. Os mappers convertem essas exceções em 409 e 404. `ValidacaoMapper` ordena violações e responde 400.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/exception/ConflitoException.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/exception/ConflitoException.java`](../main/java/com/giba/exception/ConflitoException.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/exception/EntidadeNaoEncontradaException.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/exception/EntidadeNaoEncontradaException.java`](../main/java/com/giba/exception/EntidadeNaoEncontradaException.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/exception/ConflitoMapper.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/exception/ConflitoMapper.java`](../main/java/com/giba/exception/ConflitoMapper.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/exception/EntidadeNaoEncontradaMapper.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/exception/EntidadeNaoEncontradaMapper.java`](../main/java/com/giba/exception/EntidadeNaoEncontradaMapper.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/exception/ValidacaoMapper.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/exception/ValidacaoMapper.java`](../main/java/com/giba/exception/ValidacaoMapper.java)
 
 ### 12.3 Validar IDs da rota
 
 `IdPathParam` converte o texto do caminho para `Long` e responde com JSON 400 padronizado se não for numérico. É package-private porque só é usado pelas resources do mesmo pacote.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/resource/IdPathParam.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/resource/IdPathParam.java`](../main/java/com/giba/resource/IdPathParam.java)
 
 ## 13. Expor os endpoints REST
 
@@ -346,19 +348,19 @@ JAX-RS associa métodos Java a verbos e caminhos HTTP. `@Consumes` e `@Produces`
 
 Comece pelo endpoint mais simples para verificar que o servidor responde.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/resource/HelloResource.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/resource/HelloResource.java`](../main/java/com/giba/resource/HelloResource.java)
 
 ### 13.2 API de pessoas
 
 Inclui cadastro (`201`), consulta/listagem/atualização (`200`), exclusão (`204`) e gestão do endereço.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/resource/PessoaResource.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/resource/PessoaResource.java`](../main/java/com/giba/resource/PessoaResource.java)
 
 ### 13.3 API de rendas
 
 A rota é associada ao CPF da pessoa; a atualização e a exclusão também recebem o ID do registro.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/main/java/com/giba/resource/RendaResource.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/main/java/com/giba/resource/RendaResource.java`](../main/java/com/giba/resource/RendaResource.java)
 
 ### 13.4 Resumo das rotas
 
@@ -402,11 +404,18 @@ Após cada grupo, rode o menor comando necessário. Para a suite e integração 
 .\mvnw.cmd verify -DskipITs=false
 ```
 
-Na validação do projeto de referência, `verify -DskipITs=false` terminou com `BUILD SUCCESS`: Surefire executou 38 testes; Failsafe executou 4 testes de integração. Ambos sem falhas nem erros.
+Em 30/11/2026, `mvnw.cmd test` executou 38 testes no Surefire, sem falhas,
+erros ou skips. `mvnw.cmd verify -DskipITs=false` terminou com `BUILD SUCCESS`,
+incluindo 38 testes no Surefire e 4 no Failsafe, sem falhas, erros ou skips.
+O runner de integração registrou o aviso de chave não reconhecida
+`quarkus.log.category.io.quarkus.level`; ela não está na configuração
+versionada e o aviso não impediu o build.
 
 **Java para certificação:** os testes ilustram classes, métodos, exceções, `assertThrows`, collections, lambdas e method references. Mockito e JUnit são bibliotecas e não fazem parte do exame de linguagem Java SE.
 
-O Apêndice B contém o código completo dos testes do projeto de referência, incluindo a classe-base compartilhada pelos testes REST e o teste de integração. Para reconstruir o projeto sem depender do checkout original, crie cada arquivo indicado nas pastas correspondentes e então execute os comandos acima.
+O Apêndice B aponta para os arquivos de teste versionados, incluindo a
+classe-base compartilhada pelos testes REST e o teste de integração. Consulte
+os links para obter a fonte atual em vez de copiar uma versão desatualizada.
 
 ## 15. Executar, documentar e empacotar
 
@@ -463,6 +472,8 @@ Se uma etapa falhar, corrija a etapa atual antes de avançar. Leia a primeira ca
 
 ## 18. Auditoria resumida do projeto de referência
 
+Os achados abaixo são um retrato da auditoria datada de 17/11/2026, detalhada em `Auditoria-Tecnica-Detalhada.docx`. Eles não foram reavaliados como parte desta sincronização da documentação e não representam uma análise de segurança atual; confirme versões e advisories antes de tomar decisões.
+
 Esta seção preserva o diagnóstico do repositório usado como fonte do tutorial. Não significa que os pontos abaixo precisem ser implementados para acompanhar os exercícios locais.
 
 | ID | Prioridade | Observação | Ação recomendada |
@@ -475,90 +486,90 @@ Esta seção preserva o diagnóstico do repositório usado como fonte do tutoria
 
 Não foi identificado achado crítico. A severidade do A-01 depende da exposição da API; o A-05 está em escopo de teste e a alcançabilidade não foi identificada nas classes da aplicação. A consulta OSV abrangeu 293 coordenadas Maven resolvidas e não comprova ausência de outras vulnerabilidades.
 
-## Anexo A. Código completo de produção
+## Anexo A. Arquivos de produção
 
-As etapas 4 e 6–13 incluem o conteúdo dos arquivos originais do projeto de referência para que cada classe possa ser estudada e recriada sem procurar o fonte. Para configuração com credenciais, use valores locais não versionados e nunca publique segredos.
+As etapas 4 e 6–13 apontam para os arquivos versionados do projeto. Abra os links para consultar a fonte atual. A versão DOCX contém cópias dos trechos de código; ao modificar o código, atualize as cópias e verifique novamente a correspondência.
 
-## Apêndice B. Código completo dos testes
+## Apêndice B. Arquivos de teste
 
-Os testes seguem os mesmos pacotes da aplicação em `src/test/java/com/giba`. Crie as pastas conforme os caminhos indicados; cada trecho abaixo é o conteúdo integral do arquivo correspondente.
+Os testes seguem os mesmos pacotes da aplicação em `src/test/java/com/giba`. Os links apontam para os arquivos reais; não é necessário recriar pastas nem copiar trechos a partir deste documento.
 
 ### B.1 Teste de mensagens
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/CodigoMensagemTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/CodigoMensagemTest.java`](../test/java/com/giba/CodigoMensagemTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/MensagensTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/MensagensTest.java`](../test/java/com/giba/MensagensTest.java)
 
 ### B.2 Testes de DTOs
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/dto/EnderecoRequestTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/dto/EnderecoRequestTest.java`](../test/java/com/giba/dto/EnderecoRequestTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/dto/EnderecoResponseTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/dto/EnderecoResponseTest.java`](../test/java/com/giba/dto/EnderecoResponseTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/dto/ErroResponseTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/dto/ErroResponseTest.java`](../test/java/com/giba/dto/ErroResponseTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/dto/PessoaRequestTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/dto/PessoaRequestTest.java`](../test/java/com/giba/dto/PessoaRequestTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/dto/PessoaResponseTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/dto/PessoaResponseTest.java`](../test/java/com/giba/dto/PessoaResponseTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/dto/RendaRequestTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/dto/RendaRequestTest.java`](../test/java/com/giba/dto/RendaRequestTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/dto/RendaResponseTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/dto/RendaResponseTest.java`](../test/java/com/giba/dto/RendaResponseTest.java)
 
 ### B.3 Testes de exceções e respostas HTTP de erro
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/exception/ConflitoExceptionTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/exception/ConflitoExceptionTest.java`](../test/java/com/giba/exception/ConflitoExceptionTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/exception/ConflitoMapperTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/exception/ConflitoMapperTest.java`](../test/java/com/giba/exception/ConflitoMapperTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/exception/EntidadeNaoEncontradaExceptionTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/exception/EntidadeNaoEncontradaExceptionTest.java`](../test/java/com/giba/exception/EntidadeNaoEncontradaExceptionTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/exception/EntidadeNaoEncontradaMapperTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/exception/EntidadeNaoEncontradaMapperTest.java`](../test/java/com/giba/exception/EntidadeNaoEncontradaMapperTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/exception/ValidacaoMapperTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/exception/ValidacaoMapperTest.java`](../test/java/com/giba/exception/ValidacaoMapperTest.java)
 
 ### B.4 Testes de domínio e persistência
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/model/EnderecoTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/model/EnderecoTest.java`](../test/java/com/giba/model/EnderecoTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/model/PessoaTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/model/PessoaTest.java`](../test/java/com/giba/model/PessoaTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/model/RendaTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/model/RendaTest.java`](../test/java/com/giba/model/RendaTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/model/SituacaoPessoaTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/model/SituacaoPessoaTest.java`](../test/java/com/giba/model/SituacaoPessoaTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/repository/PessoaRepositoryTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/repository/PessoaRepositoryTest.java`](../test/java/com/giba/repository/PessoaRepositoryTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/repository/RendaRepositoryTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/repository/RendaRepositoryTest.java`](../test/java/com/giba/repository/RendaRepositoryTest.java)
 
 ### B.5 Testes das resources
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/resource/HelloResourceTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/resource/HelloResourceTest.java`](../test/java/com/giba/resource/HelloResourceTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/resource/IdPathParamTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/resource/IdPathParamTest.java`](../test/java/com/giba/resource/IdPathParamTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/resource/PessoaResourceTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/resource/PessoaResourceTest.java`](../test/java/com/giba/resource/PessoaResourceTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/resource/RendaResourceTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/resource/RendaResourceTest.java`](../test/java/com/giba/resource/RendaResourceTest.java)
 
 ### B.6 Testes dos services
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/service/PessoaServiceTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/service/PessoaServiceTest.java`](../test/java/com/giba/service/PessoaServiceTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/service/RendaServiceTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/service/RendaServiceTest.java`](../test/java/com/giba/service/RendaServiceTest.java)
 
 ### B.7 Testes de validação
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/validation/CpfValidatorTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/validation/CpfValidatorTest.java`](../test/java/com/giba/validation/CpfValidatorTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/validation/CpfValidoTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/validation/CpfValidoTest.java`](../test/java/com/giba/validation/CpfValidoTest.java)
 
 ### B.8 Testes da API e de integração
 
 `GestaoApiTestBase` compartilha cenários de ponta a ponta. `GestaoApiTest` executa a API no ambiente de teste do Quarkus; `GestaoApiIT` verifica o artefato empacotado com Failsafe.
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/GestaoApiTestBase.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/GestaoApiTestBase.java`](../test/java/com/giba/GestaoApiTestBase.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/GestaoApiTest.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/GestaoApiTest.java`](../test/java/com/giba/GestaoApiTest.java)
 
-[[ARQUIVO:quarkus-primeiro-projeto/src/test/java/com/giba/GestaoApiIT.java]]
+[Arquivo: `quarkus-primeiro-projeto/src/test/java/com/giba/GestaoApiIT.java`](../test/java/com/giba/GestaoApiIT.java)
