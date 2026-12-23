@@ -115,6 +115,7 @@
                         <native.image.path>${project.build.directory}/${project.build.finalName}-runner</native.image.path>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                         <maven.home>${maven.home}</maven.home>
+                        <quarkus.test.integration-test-profile>test</quarkus.test.integration-test-profile>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
