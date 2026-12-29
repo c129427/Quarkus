@@ -3,7 +3,7 @@
   <component name="QuarkusDeploymentProjectService">
     <option name="modules">
       <map>
-        <entry key="quarkus-primeiro-projeto">
+        <entry key="lza-gestao-api">
           <value>
             <ModuleState>
               <option name="hash" value="1909512655" />

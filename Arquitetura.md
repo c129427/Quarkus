@@ -2,11 +2,12 @@
 
 ## Visão geral
 
-O repositório contém uma aplicação Maven, `quarkus-primeiro-projeto`, que expõe
+O repositório contém uma aplicação Maven, `lza-gestao-api`, com coordenadas
+`br.com.lza:lza-gestao-api`, que expõe
 uma API REST para cadastro e consulta de pessoas, endereços e rendas mensais.
 O código usa Java 17 e Quarkus 3.40.1.1. A aplicação está em
-`quarkus-primeiro-projeto/src/main/java/com/giba`; a documentação específica
-fica em `quarkus-primeiro-projeto/src/doc`.
+`lza-gestao-api/src/main/java/com/giba`; a documentação específica
+fica em `lza-gestao-api/src/doc`.
 
 ```text
 Cliente HTTP/JSON
@@ -43,14 +44,14 @@ para não depender de nomes automáticos do Hibernate.
 
 | Pacote | Responsabilidade |
 |---|---|
-| `com.giba.resource` | Rotas REST e construção de respostas HTTP. |
-| `com.giba.dto` | Records de entrada, saída e erro; as entidades não são o contrato JSON. |
-| `com.giba.service` | Regras de negócio, transações, normalização e logging. |
-| `com.giba.repository` | Operações Panache e consultas específicas do domínio. |
-| `com.giba.model` | Entidades JPA `Pessoa`, `Endereco`, `Renda` e enum `SituacaoPessoa`. |
-| `com.giba.validation` | Constraint e validação/normalização de CPF. |
-| `com.giba.exception` | Exceções de domínio e `ExceptionMapper`s. |
-| `com.giba` | Catálogo de códigos e resolução de mensagens. |
+| `br.com.lza.resource` | Rotas REST e construção de respostas HTTP. |
+| `br.com.lza.dto` | Records de entrada, saída e erro; as entidades não são o contrato JSON. |
+| `br.com.lza.service` | Regras de negócio, transações, normalização e logging. |
+| `br.com.lza.repository` | Operações Panache e consultas específicas do domínio. |
+| `br.com.lza.model` | Entidades JPA `Pessoa`, `Endereco`, `Renda` e enum `SituacaoPessoa`. |
+| `br.com.lza.validation` | Constraint e validação/normalização de CPF. |
+| `br.com.lza.exception` | Exceções de domínio e `ExceptionMapper`s. |
+| `br.com.lza` | Catálogo de códigos e resolução de mensagens. |
 
 `HelloResource` fornece o endpoint de demonstração `GET /hello`.
 
@@ -62,7 +63,7 @@ Requests e responses usam JSON, exceto `GET /hello`, que retorna texto simples.
 | Método | Caminho | Sucesso |
 |---|---|---|
 | `POST` | `/api/pessoas` | `201 Created` |
-| `GET` | `/api/pessoas` | `200 OK`, ordenado por nome, sem paginação |
+| `GET` | `/api/pessoas` | `200 OK`, ordenado por ID decrescente, sem paginação |
 | `GET` | `/api/pessoas/{id}` | `200 OK` |
 | `PUT` | `/api/pessoas/{id}` | `200 OK` |
 | `DELETE` | `/api/pessoas/{id}` | `204 No Content` |
@@ -138,7 +139,7 @@ Os services registram operações sem incluir CPF, nome ou valor de renda.
 A estratégia usa JUnit 5, Mockito, `@QuarkusTest`, RestAssured e
 `@QuarkusIntegrationTest`. Há testes unitários, de recursos e de integração do
 artefato. `GestaoApiTestBase` compartilha cenários HTTP entre `GestaoApiTest`
-e `GestaoApiIT`. Consulte o [README do projeto](quarkus-primeiro-projeto/README.md)
+e `GestaoApiIT`. Consulte o [README do projeto](lza-gestao-api/README.md)
 para comandos; os resultados registrados no documento mestre correspondem à
 execução de validação documentada.
 
