@@ -44,6 +44,20 @@ Exemplo de pessoa:
 }
 ```
 
+Exemplo de endereço (`PUT /api/pessoas/{id}/endereco`):
+
+```json
+{
+  "logradouro": "Avenida Paulista",
+  "numero": "1000",
+  "complemento": "Apto 101",
+  "bairro": "Bela Vista",
+  "cidade": "São Paulo",
+  "uf": "SP",
+  "cep": "01310100"
+}
+```
+
 Exemplo de renda:
 
 ```json
@@ -63,12 +77,63 @@ retornam `409 Conflict`; validação e IDs de caminho não numéricos retornam
 
 ## Persistência e configuração
 
-O perfil padrão (inclusive quando a aplicação empacotada inicia sem
-sobrescritas) usa H2 em arquivo (`./gestao-empresas`) e a estratégia de esquema
-`update`. O perfil `%test` usa H2 em memória com `drop-and-create`. Não há
-migrações nem datasource de produção configurados. Antes de produção, defina
-banco, credenciais e estratégia de esquema por configuração apropriada; não
-use a configuração local como configuração de produção.
+O perfil padrão usa o H2 TCP configurado em `src/main/resources/application.properties`,
+schema `IFX` e H2 2.4.240, com
+`quarkus.hibernate-orm.schema-management.strategy=none`; o ORM nunca cria ou
+altera tabelas nesse perfil. Configure `DB_PASSWORD` no ambiente.
+O perfil `%test` também conecta ao H2 TCP `gestao`, usando o usuário `sa` e
+senha vazia, e executa `src/test/resources/db/test-schema.sql` para garantir as
+tabelas IFXTT. Embora o ORM permaneça com `schema-management.strategy=none`, esse
+script pode criar tabelas de teste no banco físico e os testes gravam dados
+IFXTT. Neste ambiente, o uso do banco físico para os testes foi autorizado.
+
+As migrations manuais em `src/main/resources/db/manual` renomeiam as tabelas
+IFXTB e consolidam pessoas/endereços legados. No banco H2 de teste, foi criado
+backup em `C:/Transferencia/H2/gestao-pre-migration-20261228-2124.zip`; foram
+executados `V001__migrate_ifx.sql`, `V001__validate_ifx.sql`,
+`V002__drop_ifx_legacy.sql` e `V003__standardize_test_fks.sql`. A consolidação
+preservou 4 cargos e 2 pessoas; empresas, endereços, rendas e vínculos estavam
+vazios. As tabelas `TEST_*` e IFXTT foram mantidas. Esta modelagem é uma prova
+no H2; a estrutura definitiva deverá ser portada e validada separadamente no
+SQL Server. O inventário final de tabelas, FKs, contagens e dados de teste está
+em [`INVENTARIO_H2.md`](src/main/resources/db/manual/INVENTARIO_H2.md).
+
+| FK de negócio atual | Nome final |
+|---|---|
+| `FK_PESSOA_ENDERECO` | `FK_PESSOA_ENDERECO_001` |
+| `FK_VINCULO_EMPRESA` | `FK_VINCULO_EMPRESA_001` |
+| `FK_VINCULO_PESSOA` | `FK_VINCULO_PESSOA_001` (coluna alterada para `PESSOA_ID`) |
+| `FK_VINCULO_CARGO` | `FK_VINCULO_CARGO_001` |
+| `FK7HE4PLJDP8CC336X74SS30S21` (`RENDAS` → `PESSOAS`) | `FK_RENDAS_PESSOA_001` |
+| `FKLPW00NQ3L85F1YU7042HPKXNL` (`PESSOAS` → `ENDERECOS`) | removida após remapeamento |
+| relacionamento de `EMPRESA` → `ENDERECO` ausente na fonte | incluído como `FK_EMPRESA_ENDERECO_001` |
+| FKs geradas de `TEST_*` | renomeadas por `V003__standardize_test_fks.sql` para nomes `FK_TT_*` |
+
+No schema IFXTT, os nomes são `FK_TT_PESSOAS_ENDERECOS_001` e
+`FK_TT_RENDAS_PESSOAS_001`. As quatro FKs das tabelas legadas `TEST_*` também
+foram renomeadas sem alterar seus dados: `FK_TT_TEST_PESSOA_TEST_ENDERECO_001`,
+`FK_TT_TEST_PESSOAS_TEST_ENDERECOS_001`,
+`FK_TT_TEST_RENDAS_TEST_PESSOAS_001` e
+`FK_TT_TEST_RENDAS_TEST_PESSOA_001`.
+Para toda relação JPA nova, informe explicitamente o nome em
+`@JoinColumn(foreignKey = @ForeignKey(name = "..."))`, seguindo o prefixo do
+grupo (`FK_` ou `FK_TT_`) e uma numeração única para o mesmo par de tabelas.
+
+No H2 físico, as fontes antigas foram encontradas sob nomes sem prefixos:
+`CARGOS`, `ENDERECO`, `PESSOA`, `EMPRESA`, `VINCULO_MEMBROS`, `ENDERECOS`,
+`PESSOAS` e `RENDAS`; `V001` renomeia essas fontes para `MIG_*`, preserva-as
+durante a validação e cria as tabelas finais `IFXTB`. As contagens observadas
+foram 4 cargos, 2 pessoas em `PESSOAS` e zero nas outras fontes de negócio. As
+tabelas antigas `TEST_*` e as novas `IFXTT*` não são removidas pelos scripts.
+
+Os renames finais são `PESSOA/PESSOAS→IFXTB001_PESSOA`,
+`EMPRESA→IFXTB002_EMPRESA`, `ENDERECO/ENDERECOS→IFXTB003_ENDERECO`,
+`RENDAS→IFXTB004_RENDAS`, `CARGOS→IFXTB005_CARGOS` e
+`VINCULO_MEMBROS→IFXTB006_VINCULO_MEMBROS`. A migração atribui novos IDs a
+pessoas e endereços, atualiza vínculos e rendas por tabelas temporárias de
+correspondência e unifica CPFs iguais pelo menor ID de origem; empate favorece
+`PESSOA`. A nova `IFXTB001_PESSOA` não mantém `NU_PESSOA`; os vínculos passam
+a referenciar `PESSOA_ID`.
 
 O nível de log de `com.giba` é `INFO`. Os services registram operações sem
 incluir CPF, nome ou valor da renda. O Swagger UI está configurado para ser

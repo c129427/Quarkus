@@ -3,7 +3,7 @@ package com.giba.dto;
 import com.giba.model.Endereco;
 
 public record EnderecoResponse(Long id, String logradouro, String numero, String complemento,
-                               String bairro, String cidade, String estado, String cep) {
+                               String bairro, String cidade, String uf, String cep) {
     public static EnderecoResponse de(Endereco endereco) {
         if (endereco == null) {
             return null;

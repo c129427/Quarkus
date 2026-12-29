@@ -92,7 +92,7 @@ public class PessoaService {
         endereco.complemento = request.complemento() == null ? null : request.complemento().trim();
         endereco.bairro = request.bairro().trim();
         endereco.cidade = request.cidade().trim();
-        endereco.estado = request.estado().toUpperCase(java.util.Locale.ROOT);
+        endereco.estado = request.uf().toUpperCase(java.util.Locale.ROOT);
         endereco.cep = request.cep().replace("-", "");
         LOG.infof("Endereco atualizado. pessoaId=%s", id);
         return pessoa;

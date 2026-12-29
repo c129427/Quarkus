@@ -12,25 +12,39 @@ class TestTablePrefixNamingStrategyTest {
     private final TestTablePrefixNamingStrategy namingStrategy = new TestTablePrefixNamingStrategy();
 
     @Test
-    void deveAdicionarPrefixoTestNasTabelas() {
-        Identifier tableName = namingStrategy.toPhysicalTableName(Identifier.toIdentifier("pessoas"), null);
+    void deveMapearTabelaPessoaParaCatalogoTest() {
+        Identifier tableName = namingStrategy.toPhysicalTableName(
+                Identifier.toIdentifier("IFXTB001_PESSOA"), null);
 
-        assertEquals("test_pessoas", tableName.getText());
+        assertEquals("IFXTT003_PESSOAS", tableName.getText());
+    }
+
+    @Test
+    void deveMapearEnderecoERendaParaCatalogoTest() {
+        Identifier endereco = namingStrategy.toPhysicalTableName(
+                Identifier.toIdentifier("IFXTB003_ENDERECO"), null);
+        Identifier renda = namingStrategy.toPhysicalTableName(
+                Identifier.toIdentifier("IFXTB004_RENDAS"), null);
+
+        assertEquals("IFXTT002_ENDERECOS", endereco.getText());
+        assertEquals("IFXTT004_RENDAS", renda.getText());
     }
 
     @Test
     void devePreservarPrefixoExistenteEIdentificadorNulo() {
-        Identifier alreadyPrefixed = Identifier.toIdentifier("test_pessoas");
+        Identifier alreadyTestTable = Identifier.toIdentifier("IFXTT002_ENDERECOS");
 
-        assertEquals(alreadyPrefixed, namingStrategy.toPhysicalTableName(alreadyPrefixed, null));
+        assertEquals(Identifier.toIdentifier("IFXTT002_ENDERECOS"),
+                namingStrategy.toPhysicalTableName(alreadyTestTable, null));
         assertNull(namingStrategy.toPhysicalTableName(null, null));
     }
 
     @Test
     void devePreservarAspasDoIdentificador() {
-        Identifier tableName = namingStrategy.toPhysicalTableName(Identifier.toIdentifier("pessoas", true), null);
+        Identifier tableName = namingStrategy.toPhysicalTableName(
+                Identifier.toIdentifier("IFXTB001_PESSOA", true), null);
 
-        assertEquals("test_pessoas", tableName.getText());
+        assertEquals("IFXTT003_PESSOAS", tableName.getText());
         assertTrue(tableName.isQuoted());
     }
 }

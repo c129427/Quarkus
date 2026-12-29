@@ -30,6 +30,14 @@ H2
 As resources tratam o protocolo HTTP e usam DTOs como contrato. Os services
 implementam os casos de uso; repositories encapsulam consultas; models são as
 entidades persistentes. Mappers convertem erros selecionados em respostas REST.
+O projeto usa H2 2.4.240. As migrations manuais foram executadas no H2 TCP de
+teste após backup e validação dos dados. Essa execução valida a prova de
+modelagem no H2, não a futura migração para SQL Server.
+
+As FKs de negócio recebem nomes explícitos no mapeamento JPA
+(`FK_<ORIGEM>_<DESTINO>_NNN`); as de teste usam `FK_TT_<ORIGEM>_<DESTINO>_NNN`
+em DDL isolada. Toda relação JPA nova deve declarar `@ForeignKey(name = ...)`
+para não depender de nomes automáticos do Hibernate.
 
 ## Pacotes
 
@@ -82,17 +90,20 @@ As constraints de unicidade no banco cobrem CPF e pessoa/mês/ano. Elas também
 são necessárias diante de requisições concorrentes, pois uma consulta prévia
 no service não elimina a condição de corrida.
 
-O datasource padrão usa H2 em arquivo (`./gestao-empresas`) e
-`quarkus.hibernate-orm.schema-management.strategy=update`. No perfil `%test`,
-o datasource usa H2 em memória e o esquema é recriado (`drop-and-create`).
-Não há migrações versionadas nem datasource de produção configurado. A
-configuração padrão, portanto, não deve ser interpretada como configuração de
-produção.
+O datasource padrão usa o servidor H2 TCP configurado em
+`application.properties`, schema `IFX`, e mantém
+`quarkus.hibernate-orm.schema-management.strategy=none`; o ORM não cria nem
+altera tabelas nesse perfil. O perfil `%test` também conecta ao H2 TCP físico
+com usuário `sa` e senha vazia e executa o script local para preparar tabelas
+`IFXTT`; o ORM permanece sem DDL. O script pode criar tabelas e os testes gravam
+dados; o uso do banco físico de teste foi autorizado para esta prova de
+modelagem.
 
 ## Validação, regras e erros
 
 Bean Validation nos DTOs verifica presença, tamanho, datas, intervalos,
-precisão decimal e formatos de estado e CEP. `@CpfValido` delega ao
+precisão decimal e formatos de UF e CEP. O contrato JSON usa `uf`, mapeado ao
+atributo persistido `estado`. `@CpfValido` delega ao
 `CpfValidator`, que verifica os dígitos e fornece normalização reutilizada
 pelos services. CPFs aceitos com pontuação são persistidos e respondidos
 somente com dígitos.

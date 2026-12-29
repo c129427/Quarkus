@@ -49,10 +49,12 @@ abstract class GestaoApiTestBase {
 
         given().contentType(ContentType.JSON)
                 .body("""
-                        {"logradouro":"Rua das Flores","numero":"10","complemento":"Apto 2","bairro":"Centro","cidade":"Sao Paulo","estado":"SP","cep":"01001-000"}
+                        {"logradouro":"Rua das Flores","numero":"10","complemento":"Apto 2","bairro":"Centro","cidade":"Sao Paulo","uf":"SP","cep":"01001-000"}
                         """)
                 .when().put("/api/pessoas/{id}/endereco", pessoaId)
-                .then().statusCode(200).body("cep", equalTo("01001000"));
+                .then().statusCode(200)
+                .body("cep", equalTo("01001000"))
+                .body("uf", equalTo("SP"));
 
         Integer rendaId = given().contentType(ContentType.JSON)
                 .body("""
@@ -93,6 +95,26 @@ abstract class GestaoApiTestBase {
 
         given().when().get("/api/pessoas/{id}", pessoaId)
                 .then().statusCode(404);
+    }
+
+    @Test
+    void deveRejeitarEstadoNoContratoDeEndereco() {
+        String cpf = gerarCpfValidoUnico();
+        Integer pessoaId = given().contentType(ContentType.JSON)
+                .body("""
+                        {"cpf":"%s","nome":"Carlos Souza","dataNascimento":"1990-01-02","situacao":"ATIVA"}
+                        """.formatted(cpf))
+                .when().post("/api/pessoas")
+                .then().statusCode(201)
+                .extract().path("id");
+
+        given().contentType(ContentType.JSON)
+                .body("""
+                        {"logradouro":"Rua das Flores","numero":"10","bairro":"Centro","cidade":"Sao Paulo","estado":"SP","cep":"01001-000"}
+                        """)
+                .when().put("/api/pessoas/{id}/endereco", pessoaId)
+                .then().statusCode(400)
+                .body("mensagem", containsString("uf"));
     }
 
     @Test

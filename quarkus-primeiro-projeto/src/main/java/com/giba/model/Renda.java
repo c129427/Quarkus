@@ -2,6 +2,7 @@ package com.giba.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -13,8 +14,8 @@ import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "rendas", uniqueConstraints = @UniqueConstraint(
-        name = "uk_renda_pessoa_mes_ano", columnNames = {"pessoa_id", "mes", "ano"}))
+@Table(name = "IFXTB004_RENDAS", schema = "IFX", uniqueConstraints = @UniqueConstraint(
+        name = "UQ_IFXTB004_RENDAS_PESSOA_PERIODO", columnNames = {"PESSOA_ID", "MES", "ANO"}))
 public class Renda {
 
     @Id
@@ -22,7 +23,8 @@ public class Renda {
     public Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "pessoa_id", nullable = false)
+    @JoinColumn(name = "PESSOA_ID", nullable = false,
+            foreignKey = @ForeignKey(name = "FK_RENDAS_PESSOA_001"))
     public Pessoa pessoa;
 
     @Column(nullable = false)

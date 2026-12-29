@@ -5,6 +5,8 @@ import com.giba.model.Renda;
 import com.giba.model.SituacaoPessoa;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.common.QuarkusTestResource;
+import com.giba.IfxTestSchemaResource;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
+@QuarkusTestResource(IfxTestSchemaResource.class)
 class RendaRepositoryTest {
 
     @Inject

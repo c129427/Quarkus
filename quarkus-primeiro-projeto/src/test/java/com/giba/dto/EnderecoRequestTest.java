@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EnderecoRequestTest {
 
     @Test
-    void validaCamposObrigatoriosEstadoECep() {
+    void validaCamposObrigatoriosUfECep() {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
             Validator validator = factory.getValidator();
             EnderecoRequest valido = new EnderecoRequest(

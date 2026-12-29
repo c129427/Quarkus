@@ -10,6 +10,6 @@ public record EnderecoRequest(
         @Size(max = 100) String complemento,
         @NotBlank @Size(max = 80) String bairro,
         @NotBlank @Size(max = 80) String cidade,
-        @NotBlank @Pattern(regexp = "[A-Za-z]{2}") String estado,
+        @NotBlank @Pattern(regexp = "[A-Za-z]{2}") String uf,
         @NotBlank @Pattern(regexp = "[0-9]{5}-?[0-9]{3}") String cep) {
 }

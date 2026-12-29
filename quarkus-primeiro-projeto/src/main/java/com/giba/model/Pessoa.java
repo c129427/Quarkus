@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -15,27 +16,29 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "pessoas", uniqueConstraints = @UniqueConstraint(name = "uk_pessoa_cpf", columnNames = "cpf"))
+@Table(name = "IFXTB001_PESSOA", schema = "IFX",
+        uniqueConstraints = @UniqueConstraint(name = "UQ_IFXTB001_CPF", columnNames = "CPF"))
 public class Pessoa {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
-    @Column(nullable = false, length = 11)
+    @Column(name = "CPF", nullable = false, length = 11)
     public String cpf;
 
-    @Column(nullable = false, length = 150)
+    @Column(name = "NOME", nullable = false, length = 150)
     public String nome;
 
-    @Column(name = "data_nascimento", nullable = false)
+    @Column(name = "DATA_NASCIMENTO")
     public LocalDate dataNascimento;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(name = "SITUACAO", nullable = false, length = 10)
     public SituacaoPessoa situacao;
 
     @OneToOne(cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "endereco_id", unique = true)
+    @JoinColumn(name = "ENDERECO_ID", unique = true,
+            foreignKey = @ForeignKey(name = "FK_PESSOA_ENDERECO_001"))
     public Endereco endereco;
 }

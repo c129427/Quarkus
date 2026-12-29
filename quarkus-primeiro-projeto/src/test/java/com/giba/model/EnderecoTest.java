@@ -13,7 +13,11 @@ class EnderecoTest {
     @Test
     void mapeiaEntidadeETamanhoDoCep() throws ReflectiveOperationException {
         assertNotNull(Endereco.class.getAnnotation(Entity.class));
-        assertEquals("enderecos", Endereco.class.getAnnotation(Table.class).name());
+        assertEquals("IFXTB003_ENDERECO", Endereco.class.getAnnotation(Table.class).name());
+        assertEquals("IFX", Endereco.class.getAnnotation(Table.class).schema());
+        Column uf = Endereco.class.getField("estado").getAnnotation(Column.class);
+        assertEquals("UF", uf.name());
+        assertEquals("CHAR(2)", uf.columnDefinition());
         assertEquals(8, Endereco.class.getField("cep").getAnnotation(Column.class).length());
     }
 }

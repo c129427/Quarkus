@@ -21,6 +21,7 @@ class EnderecoResponseTest {
 
         assertEquals(new EnderecoResponse(7L, "Rua A", "10", null,
                 "Centro", "Sao Paulo", "SP", "01001000"), EnderecoResponse.de(endereco));
+        assertEquals("SP", EnderecoResponse.de(endereco).uf());
         assertNull(EnderecoResponse.de(null));
     }
 }

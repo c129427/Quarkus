@@ -8,31 +8,31 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "enderecos")
+@Table(name = "IFXTB003_ENDERECO", schema = "IFX")
 public class Endereco {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
-    @Column(nullable = false, length = 120)
+    @Column(name = "LOGRADOURO", nullable = false, length = 150)
     public String logradouro;
 
-    @Column(nullable = false, length = 20)
+    @Column(name = "NUMERO", nullable = false, length = 20)
     public String numero;
 
-    @Column(length = 100)
+    @Column(name = "COMPLEMENTO", length = 100)
     public String complemento;
 
-    @Column(nullable = false, length = 80)
+    @Column(name = "BAIRRO", nullable = false, length = 100)
     public String bairro;
 
-    @Column(nullable = false, length = 80)
+    @Column(name = "CIDADE", nullable = false, length = 100)
     public String cidade;
 
-    @Column(nullable = false, length = 2)
+    @Column(name = "UF", columnDefinition = "CHAR(2)", nullable = false, length = 2)
     public String estado;
 
-    @Column(nullable = false, length = 8)
+    @Column(name = "CEP", nullable = false, length = 8)
     public String cep;
 }
