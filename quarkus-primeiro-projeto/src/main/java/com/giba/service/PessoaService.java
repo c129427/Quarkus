@@ -46,7 +46,7 @@ public class PessoaService {
 
     @Transactional
     public List<Pessoa> listar() {
-        return pessoas.listAll(io.quarkus.panache.common.Sort.by("nome"));
+        return pessoas.listarPorIdDecrescente();
     }
 
     @Transactional

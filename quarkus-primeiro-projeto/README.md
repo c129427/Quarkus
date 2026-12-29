@@ -97,6 +97,13 @@ vazios. As tabelas `TEST_*` e IFXTT foram mantidas. Esta modelagem é uma prova
 no H2; a estrutura definitiva deverá ser portada e validada separadamente no
 SQL Server. O inventário final de tabelas, FKs, contagens e dados de teste está
 em [`INVENTARIO_H2.md`](src/main/resources/db/manual/INVENTARIO_H2.md).
+`V004__fix_ifx_check_constraints.sql` contorna um bug do H2 2.4.240 em
+`CHECK ... IN`; após executá-lo (ou qualquer DDL com esse tipo de CHECK),
+reabra o banco com `SHUTDOWN`.
+
+Com `-DskipITs=false`, o perfil Maven `it-tabelas-ifxtt` empacota a aplicação
+apontando para as tabelas IFXTT, para que os testes de integração não gravem
+em IFXTB. Não implante esse artefato; gere-o novamente com `.\mvnw.cmd package`.
 
 | FK de negócio atual | Nome final |
 |---|---|

@@ -8,6 +8,7 @@ import com.giba.model.Pessoa;
 import com.giba.service.PessoaService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -30,7 +31,7 @@ public class PessoaResource {
     PessoaService service;
 
     @POST
-    public Response criar(@Valid PessoaRequest request) {
+    public Response criar(@NotNull @Valid PessoaRequest request) {
         Pessoa pessoa = service.criar(request);
         return Response.status(Response.Status.CREATED).entity(PessoaResponse.de(pessoa)).build();
     }
@@ -48,7 +49,7 @@ public class PessoaResource {
 
     @PUT
     @Path("/{id}")
-    public PessoaResponse atualizar(@PathParam("id") String id, @Valid PessoaRequest request) {
+    public PessoaResponse atualizar(@PathParam("id") String id, @NotNull @Valid PessoaRequest request) {
         return PessoaResponse.de(service.atualizar(IdPathParam.converter(id), request));
     }
 
@@ -61,7 +62,7 @@ public class PessoaResource {
 
     @PUT
     @Path("/{id}/endereco")
-    public EnderecoResponse atualizarEndereco(@PathParam("id") String id, @Valid EnderecoRequest request) {
+    public EnderecoResponse atualizarEndereco(@PathParam("id") String id, @NotNull @Valid EnderecoRequest request) {
         return EnderecoResponse.de(service.atualizarEndereco(IdPathParam.converter(id), request).endereco);
     }
 

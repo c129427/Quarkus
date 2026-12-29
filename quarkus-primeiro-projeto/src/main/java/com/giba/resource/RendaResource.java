@@ -5,6 +5,7 @@ import com.giba.dto.RendaResponse;
 import com.giba.service.RendaService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -27,7 +28,7 @@ public class RendaResource {
     RendaService service;
 
     @POST
-    public Response criar(@PathParam("cpf") String cpf, @Valid RendaRequest request) {
+    public Response criar(@PathParam("cpf") String cpf, @NotNull @Valid RendaRequest request) {
         return Response.status(Response.Status.CREATED)
                 .entity(RendaResponse.de(service.criar(cpf, request))).build();
     }
@@ -40,7 +41,7 @@ public class RendaResource {
     @PUT
     @Path("/registro/{id}")
     public RendaResponse atualizar(@PathParam("cpf") String cpf, @PathParam("id") String id,
-                                   @Valid RendaRequest request) {
+                                   @NotNull @Valid RendaRequest request) {
         return RendaResponse.de(service.atualizar(cpf, IdPathParam.converter(id), request));
     }
 

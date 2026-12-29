@@ -136,5 +136,19 @@
                 <quarkus.native.enabled>true</quarkus.native.enabled>
             </properties>
         </profile>
+        <!-- Com -DskipITs=false, o artefato testado pelos ITs grava nas tabelas IFXTT, nunca nas IFXTB.
+             Esse artefato não deve ser implantado. -->
+        <profile>
+            <id>it-tabelas-ifxtt</id>
+            <activation>
+                <property>
+                    <name>skipITs</name>
+                    <value>false</value>
+                </property>
+            </activation>
+            <properties>
+                <quarkus.hibernate-orm.physical-naming-strategy>com.giba.test.TestTablePrefixNamingStrategy</quarkus.hibernate-orm.physical-naming-strategy>
+            </properties>
+        </profile>
     </profiles>
 </project>

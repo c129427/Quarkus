@@ -118,6 +118,19 @@ abstract class GestaoApiTestBase {
     }
 
     @Test
+    void deveRejeitarRequisicaoSemCorpo() {
+        given().contentType(ContentType.JSON)
+                .when().post("/api/pessoas")
+                .then().statusCode(400)
+                .body("mensagem", containsString("request"));
+
+        given().contentType(ContentType.JSON)
+                .when().put("/api/pessoas/{id}/endereco", 1)
+                .then().statusCode(400)
+                .body("mensagem", containsString("request"));
+    }
+
+    @Test
     void deveRejeitarCpfInvalidoEDataDeNascimentoFutura() {
         given().contentType(ContentType.JSON)
                 .body("""
